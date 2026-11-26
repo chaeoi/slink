@@ -59,7 +59,7 @@ textarea {
 }
 
 .page-width {
-    width: min(820px, calc(100% - 32px));
+    width: min(960px, calc(100% - 32px));
     margin-inline: auto;
 }
 
