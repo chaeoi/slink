@@ -292,3 +292,44 @@ textarea:focus-visible {
         align-self: flex-end;
     }
 }
+
+.not-found {
+    padding: 36px 24px 40px;
+    text-align: center;
+}
+
+.not-found .status-code {
+    color: var(--primary);
+    font-size: 64px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.not-found h2 {
+    margin: 16px 0 8px;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.not-found .hint {
+    margin-bottom: 28px;
+    color: var(--text-muted);
+    font-size: 14px;
+}
+
+.not-found .home-button {
+    display: inline-block;
+    padding: 12px 28px;
+    border-radius: 8px;
+    background: var(--primary);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background .2s ease, transform .2s ease;
+}
+
+.not-found .home-button:hover {
+    background: var(--primary-hover);
+    transform: translateY(-1px);
+}

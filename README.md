@@ -53,10 +53,10 @@ value: 原始 Markdown
 ## 目录
 
 ```text
-index.html           首页
-assets/              样式与浏览器端脚本
-functions/           短链、便签和原文路由
-functions/_lib/      请求处理、短码、渲染与 KV 访问
+index.html       首页
+assets/          样式、浏览器端脚本与图标
+functions/       短链、便签和原文路由
+functions/_lib/  请求处理、短码、渲染与 KV 访问
 ```
 
 短链接和便签保存 90 天。访问时若剩余有效期不足 30 天，会续期至访问后的 90 天。
@@ -125,7 +125,7 @@ Content-Type: application/json
 }
 ```
 
-## 本地开发
+## 本地运行
 
 使用 Node.js 22.12 或更新版本。
 
@@ -139,7 +139,7 @@ npm run dev
 ## 部署
 
 1. 在 Cloudflare 控制台的 **存储和数据库 → Workers KV** 准备名为 `slink` 的命名空间。迁移时可重命名原命名空间，继续使用里面的短链和便签。
-2. 创建 Pages 项目并导入 GitHub 仓库。生产分支选 `main`，构建输出目录填 `.`，构建命令留空。
+2. 创建 Pages 项目并导入 GitHub 仓库。生产分支选 `main`，根目录和构建命令留空，构建输出目录填 `.`。
 3. 在 Pages 项目的 **设置 → 绑定 → 添加 → KV 命名空间** 中，变量名填 `slink`，命名空间选 `slink`。
 4. 重新部署，让绑定生效。之后推送到 `main` 会自动发布。
 
