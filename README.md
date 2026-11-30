@@ -2,16 +2,10 @@
 
 SLink 是一个基于 Cloudflare Pages、Pages Functions 和 Workers KV 的短链接与 Markdown 便签服务。
 
-生产地址：<https://slink.canghai.org>
+## 使用
 
-## 功能
-
-- 创建随机或自定义短链接
-- 创建 Markdown 便签
-- 提供便签预览页和原始 `.md` 地址
-- 支持 GitHub Flavored Markdown
-- 支持代码块复制和基础语法高亮
-- 响应式页面
+- 在「短链接」选项卡输入原地址，可选填短码。创建后复制生成的短链接。
+- 在「Markdown 便签」选项卡输入正文，可选填标题和短码。创建后复制预览链接或 `.md` 原文链接。
 
 ## 架构
 
@@ -32,62 +26,40 @@ Pages Functions
 
 ## 数据模型
 
-短链接：
+短链接使用以下键和值。
 
 ```text
 key:   url:{slug}
-value: https://example.com/path
+value: <原网址>
 ```
 
-便签：
+便签正文使用以下键和值。
 
 ```text
 key:   note:{slug}
 value: 原始 Markdown
 ```
 
-便签标题和创建时间存放在同一个 KV 键的 metadata 中：
+便签标题、创建时间和过期时间保存在对应键的元数据里。
 
 ```json
 {
   "title": "部署记录",
-  "createdAt": "2026-07-11T08:00:00.000Z"
+  "createdAt": "2026-07-11T08:00:00.000Z",
+  "expiresAt": 1791446400
 }
 ```
 
 ## 目录
 
 ```text
-.
-├── assets/
-│   ├── css/
-│   │   ├── app.css         首页与 404 页样式
-│   │   └── note.css        便签预览页样式
-│   └── js/
-│       ├── app.js          首页交互（表单提交、标签页、结果展示）
-│       ├── note.js         便签预览页（渲染、DOM 增强、复制）
-│       ├── highlight.js    代码块语法高亮
-│       └── shared.js       浏览器端公共工具（请求、复制、日期）
-├── functions/
-│   ├── _lib/
-│   │   ├── http.js         JSON 响应、错误处理、HttpError
-│   │   ├── slug.js         短码校验、保留字、分配
-│   │   ├── storage.js      KV 读写与自动续期
-│   │   └── render.js       便签页 / 404 页 HTML 模板与响应
-│   ├── [slug].js           动态路由（跳转、便签页、.md）
-│   ├── note.js             便签接口 POST /note
-│   └── shorten.js          短链接口 POST /shorten
-├── index.html
-└── wrangler.toml
+public/              首页与浏览器端资源
+functions/           短链、便签和原文路由
+functions/_lib/      请求处理、短码、渲染与 KV 访问
+scripts/deploy.mjs   生成临时 Wrangler 配置并发布 Pages
 ```
 
-调用关系：
-
-```text
-shorten.js / note.js ──> http.js + slug.js ──> storage.js ──> KV
-[slug].js ──> slug.js + storage.js + render.js
-app.js ──> shared.js          note.js ──> shared.js + highlight.js
-```
+短链接和便签保存 90 天。访问时若剩余有效期不足 30 天，会续期至访问后的 90 天。
 
 ## API
 
@@ -100,7 +72,7 @@ Content-Type: application/json
 
 ```json
 {
-  "url": "https://example.com/docs",
+  "url": "<原网址>",
   "customSlug": "docs"
 }
 ```
@@ -111,9 +83,9 @@ Content-Type: application/json
 {
   "success": true,
   "slug": "docs",
-  "originalUrl": "https://example.com/docs",
+  "originalUrl": "<原网址>",
   "createdAt": "2026-07-11T08:00:00.000Z",
-  "shortUrl": "https://slink.canghai.org/docs"
+  "shortUrl": "<站点地址>/docs"
 }
 ```
 
@@ -140,8 +112,8 @@ Content-Type: application/json
   "slug": "deploy-notes",
   "title": "部署记录",
   "createdAt": "2026-07-11T08:00:00.000Z",
-  "noteUrl": "https://slink.canghai.org/deploy-notes",
-  "markdownUrl": "https://slink.canghai.org/deploy-notes.md"
+  "noteUrl": "<站点地址>/deploy-notes",
+  "markdownUrl": "<站点地址>/deploy-notes.md"
 }
 ```
 
@@ -155,31 +127,32 @@ Content-Type: application/json
 
 ## 本地开发
 
-需要 Node.js 22 或更高版本。
+使用 Node.js 22.12 或更新版本。
 
-```bash
-npx --yes wrangler@4.110.0 pages dev . --kv SLINK_KV
+```sh
+npm ci
+npm run dev
 ```
 
-本地 KV 与生产数据隔离。
+Wrangler 会为本地 Functions 提供独立的 `SLINK_KV`，打开终端显示的地址即可测试短链和便签。
 
 ## 部署
 
-项目通过 GitHub 连接 Cloudflare Pages 自动部署。
+### GitHub 推送触发 Pages
 
-部署前需要创建 Workers KV namespace，并确保绑定名称为 `SLINK_KV`。当前 `wrangler.toml` 使用 KV namespace ID 管理绑定：
+在目标 Cloudflare 账号连接 GitHub 仓库，生产分支用 `main`，构建输出目录用 `public`，构建命令留空。对于已有站点，将输出目录更新为 `public`，然后检查 Production 的 `SLINK_KV` 仍指向已有的 KV namespace。首次部署可在 Pages 的 **Settings → Bindings** 添加 KV namespace 绑定，变量名填 `SLINK_KV`。生产和预览可各用自己的 namespace。
 
-```toml
-name = "slink"
-compatibility_date = "2024-01-01"
-pages_build_output_dir = "."
+### Wrangler 或 GitHub Actions 手动发布
 
-[[kv_namespaces]]
-binding = "SLINK_KV"
-id = "<KV_NAMESPACE_ID>"
-```
+先在目标账号准备名为 `slink` 的 Pages 项目和 KV namespace。迁移已有站点时使用其原有 namespace。
 
-推送到生产分支后，Cloudflare Pages 会读取该配置并完成部署。
+| 配置 | GitHub 仓库设置 | 用途 |
+| --- | --- | --- |
+| `NAMESPACE_ID` | Actions Secret | 生产 KV namespace ID |
+| `CLOUDFLARE_API_TOKEN` | Actions Secret | 目标 Cloudflare 账号的 Pages 编辑权限 |
+| `CLOUDFLARE_ACCOUNT_ID` | Actions Variable | Pages 项目所在账号 |
+
+在 GitHub 的 **Actions → Deploy SLink** 中选择 `main` 运行工作流。也可以在本地把这些值设为环境变量，或写入被 Git 忽略的 `.env`，然后运行 `npm ci` 和 `npm run deploy`。部署脚本读取 KV ID 并生成临时配置，Pages Functions 通过 `SLINK_KV` 访问实际存储。
 
 ## Markdown 渲染
 
