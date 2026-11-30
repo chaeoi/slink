@@ -14,9 +14,11 @@ const stateDir = resolve(root, ".wrangler");
 mkdirSync(stateDir, { recursive: true });
 const directory = mkdtempSync(join(stateDir, "deploy-"));
 try {
-  for (const name of ["public", "functions"]) {
-    cpSync(join(root, name), join(directory, name), { recursive: true });
-  }
+  const publicDirectory = join(directory, "public");
+  mkdirSync(publicDirectory);
+  cpSync(join(root, "index.html"), join(publicDirectory, "index.html"));
+  cpSync(join(root, "assets"), join(publicDirectory, "assets"), { recursive: true });
+  cpSync(join(root, "functions"), join(directory, "functions"), { recursive: true });
 
   writeFileSync(join(directory, "wrangler.json"), JSON.stringify({
     name: "slink",

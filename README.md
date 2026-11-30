@@ -53,7 +53,8 @@ value: 原始 Markdown
 ## 目录
 
 ```text
-public/              首页与浏览器端资源
+index.html           首页
+assets/              样式与浏览器端脚本
 functions/           短链、便签和原文路由
 functions/_lib/      请求处理、短码、渲染与 KV 访问
 scripts/deploy.mjs   生成临时 Wrangler 配置并发布 Pages
@@ -140,7 +141,7 @@ Wrangler 会为本地 Functions 提供独立的 `SLINK_KV`，打开终端显示�
 
 ### GitHub 推送触发 Pages
 
-在目标 Cloudflare 账号连接 GitHub 仓库，生产分支用 `main`，构建输出目录用 `public`，构建命令留空。对于已有站点，将输出目录更新为 `public`，然后检查 Production 的 `SLINK_KV` 仍指向已有的 KV namespace。首次部署可在 Pages 的 **Settings → Bindings** 添加 KV namespace 绑定，变量名填 `SLINK_KV`。生产和预览可各用自己的 namespace。
+在目标 Cloudflare 账号连接 GitHub 仓库，生产分支用 `main`，构建输出目录填 `.`，构建命令留空。已有站点应使用原来的生产 KV namespace，绑定名为 `SLINK_KV`。首次部署可在 Pages 的 **Settings → Bindings** 添加 KV namespace 绑定，变量名填 `SLINK_KV`。生产和预览可各用自己的 namespace。
 
 ### Wrangler 或 GitHub Actions 手动发布
 
