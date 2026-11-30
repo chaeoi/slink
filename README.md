@@ -135,25 +135,28 @@ npm ci
 npm run dev
 ```
 
-Wrangler 会为本地 Functions 提供独立的 `SLINK_KV`，打开终端显示的地址即可测试短链和便签。
+Wrangler 会为本地 Functions 提供独立的 `KV`，打开终端显示的地址即可测试短链和便签。
 
 ## 部署
 
-### GitHub 推送触发 Pages
+### Cloudflare 控制台
 
-在目标 Cloudflare 账号连接 GitHub 仓库，生产分支用 `main`，构建输出目录填 `.`，构建命令留空。已有站点应使用原来的生产 KV namespace，绑定名为 `SLINK_KV`。首次部署可在 Pages 的 **Settings → Bindings** 添加 KV namespace 绑定，变量名填 `SLINK_KV`。生产和预览可各用自己的 namespace。
+1. 在 Cloudflare 控制台的 **存储和数据库 → Workers KV** 创建一个命名空间，名称填 `slink`。已有部署可将原来的命名空间重命名为 `slink`，保留原 ID 和已存数据。
+2. 创建 Pages 项目并连接仓库。生产分支选 `main`，构建输出目录填 `.`，构建命令留空。
+3. 在 Pages 项目的 **设置 → 绑定 → 添加 → KV 命名空间** 中，变量名填 `KV`，从下拉框选择 `slink`。
+4. 重新部署，让绑定生效。已有部署可以在确认 `KV` 生效后移除原来的 `SLINK_KV` 绑定。
 
-### Wrangler 或 GitHub Actions 手动发布
+### GitHub Actions 或 Wrangler 手动发布
 
-先在目标账号准备名为 `slink` 的 Pages 项目和 KV namespace。迁移已有站点时使用其原有 namespace。
+在目标 Cloudflare 账号准备名为 `slink` 的 Pages 项目和 KV 命名空间。已有站点使用原来的命名空间 ID，以便继续访问已有短链和便签。
 
 | 配置 | GitHub 仓库设置 | 用途 |
 | --- | --- | --- |
-| `NAMESPACE_ID` | Actions Secret | 生产 KV namespace ID |
+| `NAMESPACE_ID` | Actions Secret | Slink 的 KV 命名空间 ID，可在 Workers KV 列表查看 |
 | `CLOUDFLARE_API_TOKEN` | Actions Secret | 目标 Cloudflare 账号的 Pages 编辑权限 |
 | `CLOUDFLARE_ACCOUNT_ID` | Actions Variable | Pages 项目所在账号 |
 
-在 GitHub 的 **Actions → Deploy SLink** 中选择 `main` 运行工作流。也可以在本地把这些值设为环境变量，或写入被 Git 忽略的 `.env`，然后运行 `npm ci` 和 `npm run deploy`。部署脚本读取 KV ID 并生成临时配置，Pages Functions 通过 `SLINK_KV` 访问实际存储。
+在 **Actions → Deploy SLink** 中选择 `main` 运行工作流。也可以在本地把这些值设为环境变量，或写入被 Git 忽略的 `.env`，然后运行 `npm ci` 和 `npm run deploy`。部署脚本会用 `NAMESPACE_ID` 生成临时配置，将该命名空间绑定为 `KV`。
 
 ## Markdown 渲染
 

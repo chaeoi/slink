@@ -25,7 +25,7 @@ try {
     compatibility_date: "2024-01-01",
     pages_build_output_dir: "./public",
     env: {
-      production: { kv_namespaces: [{ binding: "SLINK_KV", id: namespaceId }] },
+      production: { kv_namespaces: [{ binding: "KV", id: namespaceId }] },
     },
   }), { mode: 0o600 });
 
