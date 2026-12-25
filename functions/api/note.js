@@ -1,6 +1,6 @@
-import { handleError, HttpError, json, methodNotAllowed, readJson } from "./_lib/http.js";
-import { allocateSlug } from "./_lib/slug.js";
-import { writeNote } from "./_lib/storage.js";
+import { handleError, HttpError, json, methodNotAllowed, readJson } from "../_lib/http.js";
+import { allocateSlug } from "../_lib/slug.js";
+import { writeNote } from "../_lib/storage.js";
 
 const MAX_TITLE_LENGTH = 160;
 const MAX_MARKDOWN_LENGTH = 500_000;

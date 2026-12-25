@@ -4,7 +4,7 @@ import { slugExists } from "./storage.js";
 export const SLUG_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
 
 const RANDOM_ALPHABET = "abcdefghijklmnopqrstuvwxyz0123456789";
-const RESERVED_SLUGS = new Set(["note", "shorten", "assets", "api", "index"]);
+const RESERVED_SLUGS = new Set(["assets", "api", "index"]);
 
 export function isReservedSlug(slug) {
     return RESERVED_SLUGS.has(slug.toLowerCase());

@@ -1,6 +1,6 @@
-import { handleError, HttpError, json, methodNotAllowed, readJson } from "./_lib/http.js";
-import { allocateSlug } from "./_lib/slug.js";
-import { writeUrl } from "./_lib/storage.js";
+import { handleError, HttpError, json, methodNotAllowed, readJson } from "../_lib/http.js";
+import { allocateSlug } from "../_lib/slug.js";
+import { writeUrl } from "../_lib/storage.js";
 
 const MAX_URL_LENGTH = 8192;
 

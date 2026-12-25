@@ -41,7 +41,7 @@ elements.shortenForm.addEventListener("submit", async (event) => {
         return;
     }
 
-    await submit(elements.shortenButton, "/shorten", {
+    await submit(elements.shortenButton, "/api/shorten", {
         url,
         customSlug: customSlug || undefined
     }, (data) => {
@@ -65,7 +65,7 @@ elements.noteForm.addEventListener("submit", async (event) => {
         return;
     }
 
-    await submit(elements.noteButton, "/note", {
+    await submit(elements.noteButton, "/api/note", {
         title,
         customSlug: customSlug || undefined,
         content
